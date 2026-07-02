@@ -130,7 +130,7 @@ public class ApiKeyService {
 
                                         )
 
-                                        .ative(
+                                        .active(
 
                                                 key.getActive()
 

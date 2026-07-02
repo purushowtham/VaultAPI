@@ -15,6 +15,6 @@ public class ApiKeyResponse {
 
     private String key;
 
-    private Boolean ative;
+    private Boolean active;
 
 }

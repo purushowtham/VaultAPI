@@ -107,7 +107,7 @@ public class GatewayService {
 
         usageService.save(
 
-                currentUserService.getCurrentUser(),
+                apiKey.getUser(),
 
                 project,
 

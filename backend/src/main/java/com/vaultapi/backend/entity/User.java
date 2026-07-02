@@ -42,6 +42,7 @@ public class User extends BaseEntity {
 
     )
 
+    @Builder.Default
     private List<Project> projects = new ArrayList<>();
 
 

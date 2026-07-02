@@ -259,7 +259,17 @@ public class ProviderKeyService {
 
         ProviderKey providerKey =
 
-                (ProviderKey) getKeys(id);
+                providerKeyRepository
+                        .findById(id)
+                        .orElseThrow(
+                                () -> new RuntimeException("Provider Key not found")
+                        );
+
+        User currentUser = currentUserService.getCurrentUser();
+
+        if (!providerKey.getProject().getOwner().getId().equals(currentUser.getId())) {
+            throw new RuntimeException("Access denied");
+        }
 
         providerKey.setEncryptedKey(
 

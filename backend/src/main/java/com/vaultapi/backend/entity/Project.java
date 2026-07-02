@@ -42,6 +42,7 @@ public class Project extends BaseEntity {
 
     )
 
+    @Builder.Default
     private List<ProviderKey> providerKeys =
             new ArrayList<>();
 
