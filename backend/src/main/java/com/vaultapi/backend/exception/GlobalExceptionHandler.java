@@ -1,8 +1,6 @@
 package com.vaultapi.backend.exception;
 
 import com.vaultapi.backend.dto.response.ApiResponse;
-import com.vaultapi.backend.ratelimit.exception.QuotaExceededException;
-import com.vaultapi.backend.util.ResponseUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -105,40 +103,5 @@ public class GlobalExceptionHandler {
                 );
 
     }
-
-    @ExceptionHandler(
-            QuotaExceededException.class
-    )
-
-    public ResponseEntity<ApiResponse<?>>
-
-    handle(
-
-            QuotaExceededException ex
-
-    ){
-
-        return ResponseEntity
-
-                .status(429)
-
-                .body(
-
-                        ApiResponse.builder()
-
-                                .success(false)
-
-                                .message(
-
-                                        ex.getMessage()
-
-                                )
-
-                                .build()
-
-                );
-
-    }
-
 
 }

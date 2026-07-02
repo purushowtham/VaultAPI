@@ -4,8 +4,6 @@ import com.vaultapi.backend.entity.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -17,6 +15,9 @@ import java.util.UUID;
 @AllArgsConstructor
 public class User extends BaseEntity {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false)
     private String fullName;
@@ -31,18 +32,6 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     @Builder.Default
     private Role role = Role.USER;
-
-    @OneToMany(
-
-            mappedBy = "owner",
-
-            cascade = CascadeType.ALL,
-
-            orphanRemoval = true
-
-    )
-
-    private List<Project> projects = new ArrayList<>();
 
 
 }

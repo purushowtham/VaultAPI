@@ -5,7 +5,6 @@ import com.vaultapi.backend.dto.request.RegisterRequest;
 import com.vaultapi.backend.dto.response.ApiResponse;
 import com.vaultapi.backend.dto.response.AuthResponse;
 import com.vaultapi.backend.dto.response.UserResponse;
-import com.vaultapi.backend.security.crypto.EncryptionService;
 import com.vaultapi.backend.service.AuthService;
 import com.vaultapi.backend.util.ResponseUtil;
 
@@ -45,6 +44,9 @@ public class AuthController {
 
     }
 
+    /**
+     * Login User
+     */
     @PostMapping("/login")
     public ApiResponse<AuthResponse> login(
 
