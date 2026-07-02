@@ -6,8 +6,6 @@ import com.vaultapi.backend.entity.User;
 import com.vaultapi.backend.entity.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.util.UUID;
 @Entity
 @Table(name = "usage_logs")
 @Getter
