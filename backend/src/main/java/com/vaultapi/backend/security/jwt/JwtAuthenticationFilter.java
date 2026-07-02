@@ -1,6 +1,5 @@
 package com.vaultapi.backend.security.jwt;
 
-import com.vaultapi.backend.security.jwt.JwtService;
 import com.vaultapi.backend.security.user.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -27,50 +26,191 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
+
             HttpServletRequest request,
+
             HttpServletResponse response,
+
             FilterChain filterChain
+
     ) throws ServletException, IOException {
 
-        final String authHeader =
-                request.getHeader(HttpHeaders.AUTHORIZATION);
+        System.out.println("JWT FILTER");
+        System.out.println(request.getRequestURI());
 
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
+        String path = request.getServletPath();
+
+        /*
+         * Public Gateway
+         * /v1/**
+         * uses API Keys
+         * not JWT
+         */
+        if (path.startsWith("/v1")) {
+
+            filterChain.doFilter(
+
+                    request,
+
+                    response
+
+            );
+
             return;
+
         }
 
-        String jwt = authHeader.substring(7);
+        final String authHeader =
 
-        String username = jwtService.extractUsername(jwt);
+                request.getHeader(
 
-        if (username != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+                        HttpHeaders.AUTHORIZATION
+
+                );
+
+        System.out.println(authHeader);
+
+        if (
+
+                authHeader == null ||
+
+                        !authHeader.startsWith(
+
+                                "Bearer "
+
+                        )
+
+        ) {
+
+            filterChain.doFilter(
+
+                    request,
+
+                    response
+
+            );
+
+            return;
+
+        }
+
+        String jwt =
+
+                authHeader.substring(
+
+                        7
+
+                );
+
+        String username;
+
+        try {
+
+            username =
+
+                    jwtService.extractUsername(
+
+                            jwt
+
+                    );
+
+        }
+
+        catch (Exception ex) {
+
+            filterChain.doFilter(
+
+                    request,
+
+                    response
+
+            );
+
+            return;
+
+        }
+
+        if (
+
+                username != null &&
+
+                        SecurityContextHolder
+
+                                .getContext()
+
+                                .getAuthentication()
+
+                                == null
+
+        ) {
 
             UserDetails userDetails =
-                    userDetailsService.loadUserByUsername(username);
 
-            if (jwtService.isTokenValid(jwt, userDetails)) {
+                    userDetailsService
+
+                            .loadUserByUsername(
+
+                                    username
+
+                            );
+
+            if (
+
+                    jwtService.isTokenValid(
+
+                            jwt,
+
+                            userDetails
+
+                    )
+
+            ) {
 
                 UsernamePasswordAuthenticationToken authToken =
+
                         new UsernamePasswordAuthenticationToken(
+
                                 userDetails,
+
                                 null,
+
                                 userDetails.getAuthorities()
+
                         );
 
                 authToken.setDetails(
+
                         new WebAuthenticationDetailsSource()
-                                .buildDetails(request)
+
+                                .buildDetails(
+
+                                        request
+
+                                )
+
                 );
 
                 SecurityContextHolder
+
                         .getContext()
-                        .setAuthentication(authToken);
+
+                        .setAuthentication(
+
+                                authToken
+
+                        );
+
             }
+
         }
 
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(
+
+                request,
+
+                response
+
+        );
 
     }
 

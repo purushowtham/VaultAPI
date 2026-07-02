@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vault API - Centralized AI Gateway Whitepaper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #111827;
+      --bg-card: #1f2937;
+      --accent-indigo: #6366f1;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dark: #4b5563;
+      --border-color: #374151;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+      .card {
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: none !important;
+        color: #000000 !important;
+      }
+      .badge {
+        border: 1px solid #cccccc !important;
+        color: #000000 !important;
+      }
+      pre {
+        border: 1px solid #e5e7eb !important;
+        background: #f9fafb !important;
+        color: #111827 !important;
+      }
+      code {
+        color: #111827 !important;
+      }
+      h1, h2, h3, h4 {
+        color: #111827 !important;
+        text-shadow: none !important;
+      }
+      p, li, td, th {
+        color: #374151 !important;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Navbar styling */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 8%;
+      background-color: rgba(17, 24, 39, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffffff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .print-btn {
+      background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    /* Hero / Header Section */
+    .hero {
+      text-align: center;
+      margin-bottom: 60px;
+      padding: 40px 0;
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+      z-index: -1;
+      filter: blur(40px);
+    }
+
+    .badge-hero {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 40%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Section styling */
+    section {
+      margin-bottom: 50px;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .section-title span {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      font-size: 1.05rem;
+    }
+
+    /* Grid layouts */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+
+    .card-icon.indigo {
+      background-color: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+    }
+
+    .card-icon.cyan {
+      background-color: rgba(6, 182, 212, 0.15);
+      color: #67e8f9;
+    }
+
+    .card-icon.emerald {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    /* Step Workflow indicator */
+    .workflow-timeline {
+      position: relative;
+      padding-left: 32px;
+      margin-top: 30px;
+    }
+
+    .workflow-timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background-color: var(--border-color);
+    }
+
+    .workflow-step {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .workflow-step::before {
+      content: '';
+      position: absolute;
+      left: -32px;
+      top: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--bg-primary);
+      border: 3px solid var(--accent-indigo);
+      z-index: 2;
+    }
+
+    .workflow-step.active::before {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .workflow-step h4 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    /* Code blocks */
+    pre {
+      background-color: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 16px 0;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      position: relative;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      color: #e2e8f0;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e293b;
+      padding: 6px 16px;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      margin-top: 16px;
+      margin-bottom: -16px;
+    }
+
+    /* Diagram wrapper */
+    .diagram-box {
+      background: #111827;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      margin: 24px 0;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+    }
+
+    /* Table styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    th {
+      background-color: rgba(31, 41, 55, 0.5);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background-color: rgba(17, 24, 39, 0.3);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-blue {
+      background-color: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .badge-green {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-yellow {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Callout block */
+    .callout {
+      background: rgba(99, 102, 241, 0.08);
+      border-left: 4px solid var(--accent-indigo);
+      border-radius: 4px;
+      padding: 16px 20px;
+      margin: 24px 0;
+    }
+
+    .callout h4 {
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .callout p {
+      margin-bottom: 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar no-print">
+    <div class="logo-container">
+      <div class="logo-icon">V</div>
+      <div class="logo-text">Vault API Gateway</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2m-12 0v4h12v-4M18 9H6m12 0v9H6V9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Print / Export PDF
+    </button>
+  </header>
+
+  <main class="container">
+    
+    <!-- Hero / Title Section -->
+    <section class="hero">
+      <div class="badge-hero">Concept & System Architecture</div>
+      <h1>Intelligent AI Gateway & Key Vault</h1>
+      <p>A secure proxy layer to centralize AI API keys, enforce developer request budgets, log audit data, and unify upstream LLM providers.</p>
+    </section>
+
+    <!-- Project Overview -->
+    <section>
+      <h2 class="section-title"><span>01.</span> The Core Concept</h2>
+      <p>Vault API serves as an organizational broker between downstream developer clients and upstream LLM hosts. Rather than letting developers configure separate API keys for Groq, Gemini, and OpenAI across dozens of server hosts, developers query a single secure gateway using a restricted "Vault Key".</p>
+      
+      <div class="grid">
+        <div class="card">
+          <div class="card-icon indigo">🔑</div>
+          <h3>Centralized Encryption</h3>
+          <p>Encrypts upstream provider secrets at rest using industry-standard symmetric AES cryptography. Raw keys exist strictly in-memory during gateway requests.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon cyan">📊</div>
+          <h3>Usage Audit Logs</h3>
+          <p>Keeps a central record of token volumes, timestamps, and estimated running costs across OpenAI, Gemini, and Groq.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon emerald">🛡️</div>
+          <h3>Adaptive Rate Limiting</h3>
+          <p>Applies instant token-bucket rate limits alongside configurable daily and monthly developer limits to avoid surprise billing.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon indigo">🔌</div>
+          <h3>Unified Rest Endpoint</h3>
+          <p>Unifies API structures under one proxy endpoint, making switching models in code as simple as changing a JSON field.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-break"></div>
+
+    <!-- How It Works Workflow -->
+    <section>
+      <h2 class="section-title"><span>02.</span> Setup & Run Workflows</h2>
+      <p>The system operates in two core operational workflows: <strong>Portal Management</strong> (for workspace administrators) and <strong>Gateway Execution</strong> (for runtime clients).</p>
+      
+      <h3>Workflow A: Portal Administration Setup</h3>
+      <div class="workflow-timeline">
+        <div class="workflow-step">
+          <h4>1. Project Workspace Creation</h4>
+          <p>The administrator logs into the portal and creates a logical project space representing their client application environment.</p>
+        </div>
+        <div class="workflow-step">
+          <h4>2. Upstream Key Encryption</h4>
+          <p>The administrator adds their upstream credentials (e.g., OpenAI API keys). The backend encrypts these using AES-256 before committing them to the PostgreSQL database.</p>
+        </div>
+        <div class="workflow-step">
+          <h4>3. Restricted API Key Generation</h4>
+          <p>The administrator creates limited-access developer Vault keys (e.g., <code>vlt_...</code>) and defines daily limits (e.g., 1000 requests) and monthly limits.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <h4>Symmetric Encryption Guard</h4>
+        <p>Because provider keys are stored as encrypted bytes in the database, even a full database compromise prevents attackers from accessing the raw upstream AI accounts.</p>
+      </div>
+
+      <h3>Workflow B: Client Gateway Execution</h3>
+      <div class="workflow-timeline">
+        <div class="workflow-step active">
+          <h4>1. Client Requests completions</h4>
+          <p>The client application submits a payload containing a prompt and provider type (e.g., GROQ) to the <code>/v1/chat/completions</code> endpoint, authenticated using the Vault Key.</p>
+        </div>
+        <div class="workflow-step active">
+          <h4>2. In-Memory Token Bucket check</h4>
+          <p>The rate limiting filter immediately checks a memory-mapped Bucket4j structure. If request speeds exceed 60 requests/minute, it immediately returns a <code>429 Quota Exceeded</code>.</p>
+        </div>
+        <div class="workflow-step active">
+          <h4>3. Daily & Monthly Quota Counter check</h4>
+          <p>The system reviews the DB to verify the daily reset state. It increases the request counter and flags an exception if limits are breached.</p>
+        </div>
+        <div class="workflow-step active">
+          <h4>4. Decryption & Outbound Dispatch</h4>
+          <p>The gateway decrypts the target provider secret, maps the request to the target AI service provider adapter, and issues the HTTPS REST request to OpenAI or Gemini.</p>
+        </div>
+        <div class="workflow-step active">
+          <h4>5. Audit Tracking & Response delivery</h4>
+          <p>Once the model answers, token sizes are estimated and cost logged. The client receives a clean JSON response containing the text.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-break"></div>
+
+    <!-- Technical Details & Schema -->
+    <section>
+      <h2 class="section-title"><span>03.</span> Core Database Schema</h2>
+      <p>The system stores configuration, quotas, keys, and logs in relational PostgreSQL tables. Relational links enforce that provider credentials and developer keys can never leak across projects.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Table Name</th>
+            <th>Primary Columns</th>
+            <th>Relations</th>
+            <th>Security Function</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>users</strong></td>
+            <td><code>id</code> (UUID), <code>email</code>, <code>password</code>, <code>role</code></td>
+            <td>1:N with projects</td>
+            <td>Provides JWT identity security.</td>
+          </tr>
+          <tr>
+            <td><strong>projects</strong></td>
+            <td><code>id</code> (UUID), <code>name</code>, <code>description</code></td>
+            <td>N:1 with users</td>
+            <td>Logical separation boundary.</td>
+          </tr>
+          <tr>
+            <td><strong>provider_keys</strong></td>
+            <td><code>id</code>, <code>provider</code>, <code>encrypted_key</code>, <code>masked_key</code></td>
+            <td>N:1 with projects</td>
+            <td>Encrypts secrets at rest.</td>
+          </tr>
+          <tr>
+            <td><strong>api_keys</strong></td>
+            <td><code>id</code>, <code>key_value</code>, <code>requests_today</code>, <code>daily_limit</code></td>
+            <td>N:1 with projects</td>
+            <td>Throttling & Client access keys.</td>
+          </tr>
+          <tr>
+            <td><strong>usage_logs</strong></td>
+            <td><code>id</code>, <code>provider</code>, <code>total_tokens</code>, <code>estimated_cost</code></td>
+            <td>N:1 with projects</td>
+            <td>Cost and performance analytics.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Developer Integration -->
+    <section>
+      <h2 class="section-title"><span>04.</span> Developer Integration Guide</h2>
+      <p>Vault API unifies all AI endpoints behind a standardized JSON API. To switch between OpenAI, Gemini, or Groq, developers simply modify the <code>"provider"</code> property in their payload.</p>
+
+      <div class="code-header">HTTP POST Request Example</div>
+      <pre><code>POST http://localhost:2005/v1/chat/completions
+Authorization: Bearer vlt_89ad3a776c5b2489c92a
+Content-Type: application/json
+
+{
+  "provider": "GROQ",
+  "prompt": "What is the token-bucket rate limiting algorithm?"
+}</code></pre>
+
+      <div class="code-header">cURL Direct Invocation</div>
+      <pre><code>curl -X POST http://localhost:2005/v1/chat/completions \
+  -H "Authorization: Bearer vlt_89ad3a776c5b2489c92a" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "GEMINI",
+    "prompt": "Explain asymmetric key vs symmetric key cryptography."
+  }'</code></pre>
+
+      <div class="code-header">Gateway Response Payload</div>
+      <pre><code>{
+  "provider": "GEMINI",
+  "response": "Symmetric key cryptography uses the same secret key to encrypt and decrypt data..."
+}</code></pre>
+    </section>
+
+  </main>
+
+  <footer style="text-align: center; padding: 40px 0; border-top: 1px solid var(--border-color); color: var(--text-dark); font-size: 0.9rem;" class="no-print">
+    <p>&copy; 2026 Vault API Gateway Project. Created for architectural preview.</p>
+  </footer>
+
+</body>
+</html>
