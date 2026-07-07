@@ -62,9 +62,14 @@ const SettingsPage = () => {
     }
     if (!prompt.trim()) return;
 
-    // Check if the selected provider key is configured
-    const hasKey = projectKeys.some(k => k.provider === provider);
-    if (!hasKey) {
+    // Check if the selected provider key is configured.
+    // AUTO routes among whatever keys exist, so it only needs at least one.
+    if (provider === 'AUTO') {
+      if (projectKeys.length === 0) {
+        toast.error(`No provider keys configured for project "${selectedProject.name}". Configure one in Projects first!`);
+        return;
+      }
+    } else if (!projectKeys.some(k => k.provider === provider)) {
       toast.error(`No key configured for ${provider} in project "${selectedProject.name}". Configure one in Projects first!`);
       return;
     }
@@ -76,15 +81,23 @@ const SettingsPage = () => {
     setLoadingPlayground(true);
 
     try {
-      const res = await gatewayService.chat(selectedProject.id, provider, currentPrompt);
+      // AUTO: omit provider so the gateway routes to the best model for the prompt
+      const res = await gatewayService.chat(
+        selectedProject.id,
+        provider === 'AUTO' ? null : provider,
+        currentPrompt
+      );
       if (res && res.success && res.data) {
-        const assistantMessage = { 
-          role: 'assistant', 
-          provider: res.data.provider, 
+        const assistantMessage = {
+          role: 'assistant',
+          provider: res.data.provider,
           content: res.data.response,
-          timestamp: new Date() 
+          timestamp: new Date()
         };
         setChatHistory((prev) => [...prev, assistantMessage]);
+        if (res.data.autoRouted) {
+          toast.success(`Auto-routed to ${res.data.provider} (${res.data.model})`);
+        }
       } else {
         toast.error('Gateway returned empty or failed response');
       }
@@ -170,12 +183,14 @@ const SettingsPage = () => {
                     onChange={(e) => setProvider(e.target.value)}
                     className="w-full px-3 py-2 bg-[#09090b] border border-white/8 rounded-xl font-bold text-zinc-200 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all"
                   >
+                    <option value="AUTO" className="bg-[#18181b]">✨ Auto — best model for the prompt</option>
                     <option value="GEMINI" className="bg-[#18181b]">Google Gemini API</option>
                     <option value="OPENAI" className="bg-[#18181b]">OpenAI completions</option>
                     <option value="GROQ" className="bg-[#18181b]">Groq inference</option>
                     <option value="ANTHROPIC" className="bg-[#18181b]">Anthropic Claude</option>
                     <option value="MISTRAL" className="bg-[#18181b]">Mistral AI</option>
                     <option value="COHERE" className="bg-[#18181b]">Cohere Command</option>
+                    <option value="DEEPSEEK" className="bg-[#18181b]">DeepSeek Chat</option>
                   </select>
                 </div>
 
@@ -217,7 +232,7 @@ const SettingsPage = () => {
                 <div className="bg-[#09090b] p-2.5 border border-white/8 rounded-lg text-zinc-400 max-h-36 overflow-y-auto">
 {`{
   "projectId": "${selectedProject?.id || 'UUID'}",
-  "provider": "${provider}",
+  "provider": ${provider === 'AUTO' ? 'null' : `"${provider}"`},
   "prompt": "Hello model"
 }`}
                 </div>

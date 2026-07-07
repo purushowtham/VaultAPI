@@ -38,28 +38,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         System.out.println("JWT FILTER");
         System.out.println(request.getRequestURI());
 
-        String path = request.getServletPath();
-
-        /*
-         * Public Gateway
-         * /v1/**
-         * uses API Keys
-         * not JWT
-         */
-        if (path.startsWith("/v1")) {
-
-            filterChain.doFilter(
-
-                    request,
-
-                    response
-
-            );
-
-            return;
-
-        }
-
         final String authHeader =
 
                 request.getHeader(

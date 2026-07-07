@@ -12,6 +12,8 @@ public enum Provider {
 
     MISTRAL,
 
-    COHERE
+    COHERE,
+
+    DEEPSEEK
 
 }

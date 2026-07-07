@@ -1,76 +1,25 @@
 package com.vaultapi.backend.gateway.provider.impl;
 
-import com.vaultapi.backend.gateway.provider.AIProvider;
+import com.vaultapi.backend.gateway.provider.OpenAiCompatibleProvider;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
-import java.util.List;
-import java.util.Map;
-
+/**
+ * OpenAI provider using the Chat Completions API.
+ * Default model: {@value #DEFAULT_MODEL}.
+ */
 @Service
-public class OpenAIProvider implements AIProvider {
+public class OpenAIProvider extends OpenAiCompatibleProvider {
 
-    private final RestClient restClient =
-            RestClient.create();
+    private static final String BASE_URL      = "https://api.openai.com/v1/chat/completions";
+    private static final String DEFAULT_MODEL = "gpt-4.1-mini";
 
     @Override
-    public String chat(
-            String apiKey,
-            String prompt
-    ) {
-
-        Map<String,Object> request = Map.of(
-
-                "model",
-
-                "gpt-4.1-mini",
-
-                "messages",
-
-                List.of(
-
-                        Map.of(
-
-                                "role",
-
-                                "user",
-
-                                "content",
-
-                                prompt
-
-                        )
-
-                )
-
-        );
-
-        Map response =
-
-                restClient.post()
-
-                        .uri(
-
-                                "https://api.openai.com/v1/chat/completions"
-
-                        )
-
-                        .header(
-
-                                "Authorization",
-
-                                "Bearer " + apiKey
-
-                        )
-                        .header("Content-Type",
-                                "application/json")
-                        .body(request)
-                        .retrieve()
-                        .body(Map.class);
-        List choices = (List) response.get("choices");
-        Map choice = (Map) choices.get(0);
-        Map message = (Map) choice.get("message");
-        return message.get("content").toString();
+    protected String baseUrl() {
+        return BASE_URL;
     }
 
+    @Override
+    protected String defaultModel() {
+        return DEFAULT_MODEL;
+    }
 }
