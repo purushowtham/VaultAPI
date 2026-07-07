@@ -1,113 +1,74 @@
 package com.vaultapi.backend.gateway.provider.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vaultapi.backend.gateway.provider.AIProvider;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.*;
+import com.vaultapi.backend.gateway.provider.ProviderResponse;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
-@Service("GEMINI")
-@RequiredArgsConstructor
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Google Gemini provider using the Generative Language REST API.
+ * Default model: {@value #DEFAULT_MODEL}.
+ *
+ * <p>Token counts are taken from {@code usageMetadata.totalTokenCount}
+ * in the response. The request body is built as a structured {@code Map}
+ * (not string-formatted) to prevent prompt-injection via the JSON body.
+ */
+@Service
 public class GeminiProvider implements AIProvider {
 
-    private final RestTemplate restTemplate =
-            new RestTemplate();
+    private static final String BASE_URL      = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent";
+    private static final String DEFAULT_MODEL = "gemini-2.5-flash";
 
-    private final ObjectMapper objectMapper =
-            new ObjectMapper();
-
-
+    private final RestClient restClient = RestClient.create();
 
     @Override
-    public String chat(
-            String apiKey,
-            String prompt
-    ) {
+    @SuppressWarnings("unchecked")
+    public ProviderResponse chat(String apiKey, String prompt, String model) {
+        String resolvedModel = (model != null && !model.isBlank()) ? model : DEFAULT_MODEL;
+        String url = BASE_URL.formatted(resolvedModel) + "?key=" + apiKey;
 
-        try {
+        // Build request body as structured Map — no string formatting on user content
+        Map<String, Object> body = Map.of(
+            "contents", List.of(
+                Map.of("parts", List.of(Map.of("text", prompt)))
+            )
+        );
 
-            String url =
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="
-                            + apiKey;
+        Map<?, ?> response = restClient.post()
+            .uri(url)
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(body)
+            .retrieve()
+            .body(Map.class);
 
-            String body = """
-                    {
-                      "contents": [
-                        {
-                          "parts": [
-                            {
-                              "text": "%s"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                    """.formatted(prompt);
-
-            HttpHeaders headers =
-                    new HttpHeaders();
-
-            headers.setContentType(
-                    MediaType.APPLICATION_JSON
-            );
-
-            HttpEntity<String> request =
-                    new HttpEntity<>(
-                            body,
-                            headers
-                    );
-
-            ResponseEntity<String> response =
-                    restTemplate.exchange(
-
-                            url,
-
-                            HttpMethod.POST,
-
-                            request,
-
-                            String.class
-
-                    );
-
-            JsonNode root =
-                    objectMapper.readTree(
-
-                            response.getBody()
-
-                    );
-
-            return root
-
-                    .path("candidates")
-
-                    .get(0)
-
-                    .path("content")
-
-                    .path("parts")
-
-                    .get(0)
-
-                    .path("text")
-
-                    .asText();
-
+        if (response == null) {
+            throw new RuntimeException("Empty response from Gemini API");
         }
 
-        catch (Exception ex) {
-
-            throw new RuntimeException(
-
-                    ex.getMessage()
-
-            );
-
+        // Extract reply text: response.candidates[0].content.parts[0].text
+        List<?> candidates = (List<?>) response.get("candidates");
+        if (candidates == null || candidates.isEmpty()) {
+            throw new RuntimeException("No candidates in Gemini response");
         }
+        Map<?, ?> candidate = (Map<?, ?>) candidates.get(0);
+        Map<?, ?> content   = (Map<?, ?>) candidate.get("content");
+        List<?> parts       = (List<?>) content.get("parts");
+        String text         = (String) ((Map<?, ?>) parts.get(0)).get("text");
 
+        // Extract token usage from usageMetadata
+        Map<?, ?> usageMeta = (Map<?, ?>) response.get("usageMetadata");
+        int tokensUsed = usageMeta != null && usageMeta.get("totalTokenCount") != null
+            ? ((Number) usageMeta.get("totalTokenCount")).intValue()
+            : estimateTokens(prompt + text);
+
+        return new ProviderResponse(text, tokensUsed, resolvedModel);
     }
 
+    private int estimateTokens(String text) {
+        return Math.max(1, text.length() / 4);
+    }
 }

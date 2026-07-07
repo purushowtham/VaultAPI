@@ -1,5 +1,11 @@
 package com.vaultapi.backend.service;
 
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import com.vaultapi.backend.dto.request.LoginRequest;
 import com.vaultapi.backend.dto.request.RegisterRequest;
 import com.vaultapi.backend.dto.response.AuthResponse;
@@ -8,14 +14,9 @@ import com.vaultapi.backend.entity.User;
 import com.vaultapi.backend.exception.UserAlreadyExistsException;
 import com.vaultapi.backend.security.jwt.JwtService;
 import com.vaultapi.backend.security.user.CustomUserDetails;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
-import java.util.Map;
+import lombok.RequiredArgsConstructor;
+
 
 @Service
 @RequiredArgsConstructor

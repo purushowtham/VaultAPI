@@ -7,7 +7,13 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "provider_keys")
+@Table(
+    name = "provider_keys",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uq_provider_keys_project_provider",
+        columnNames = {"project_id", "provider"}
+    )
+)
 
 @Getter
 @Setter

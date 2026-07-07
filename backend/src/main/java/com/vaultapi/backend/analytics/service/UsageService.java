@@ -31,7 +31,7 @@ public class UsageService {
             Provider provider,
             Integer totalTokens
     ) {
-        System.out.println("USAGE SERVICE CALLED");
+
 
         UsageLog log = UsageLog.builder()
                 .user(user)
@@ -49,7 +49,7 @@ public class UsageService {
                 .build();
 
         repository.save(log);
-        System.out.println("USAGE LOG SAVED");
+
 
     }
 

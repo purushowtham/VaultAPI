@@ -1,13 +1,14 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  FolderKanban, 
-  KeyRound, 
-  BarChart3, 
+import {
+  LayoutDashboard,
+  FolderKanban,
+  KeyRound,
+  BarChart3,
+  Bot,
   Settings,
   Shield,
-  X 
+  X
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
@@ -16,6 +17,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { name: 'Projects', path: '/projects', icon: FolderKanban },
     { name: 'API Keys', path: '/keys', icon: KeyRound },
     { name: 'Analytics', path: '/analytics', icon: BarChart3 },
+    { name: 'Prompt Assistant', path: '/assistant', icon: Bot },
     { name: 'Settings & Playground', path: '/settings', icon: Settings },
   ];
 

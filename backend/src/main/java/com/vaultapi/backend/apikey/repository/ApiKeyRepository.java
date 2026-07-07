@@ -8,23 +8,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ApiKeyRepository
-        extends JpaRepository<ApiKey, UUID> {
+public interface ApiKeyRepository extends JpaRepository<ApiKey, UUID> {
 
-    Optional<ApiKey>
+    Optional<ApiKey> findByKeyValue(String key);
 
-    findByKeyValue(
-
-            String key
-
-    );
-
-    List<ApiKey>
-
-    findByUser(
-
-            User user
-
-    );
-
+    List<ApiKey> findByUser(User user);
 }
